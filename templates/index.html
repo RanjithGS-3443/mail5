@@ -1,0 +1,2496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RR Summary - Flask Excel Data Grouping Tool</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: #f8fafc;
+            color: #334155;
+        }
+
+        .main-header {
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            color: white;
+            padding: 3rem 0;
+            margin-bottom: 2rem;
+            border-radius: 0 0 2rem 2rem;
+        }
+
+        .nav-buttons {
+            margin-top: 1.5rem;
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+        }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            border-color: rgba(255, 255, 255, 0.5);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .nav-btn.active {
+            background: rgba(255, 255, 255, 0.9);
+            color: #1d4ed8;
+            border-color: white;
+        }
+
+        .logo-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .nokia-logo {
+            height: 80px;
+            width: auto;
+            filter: brightness(0) invert(1);
+            transition: all 0.3s ease;
+        }
+
+        .nokia-logo:hover {
+            transform: scale(1.05);
+            filter: brightness(0) invert(1) drop-shadow(0 0 10px rgba(255, 255, 255, 0.3));
+        }
+
+        .header-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .header-subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            font-weight: 400;
+            margin-top: 0.5rem;
+        }
+
+        .section-divider {
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #e2e8f0, transparent);
+            margin: 2rem 0;
+        }
+
+        .upload-card {
+            background: white;
+            border: none;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            margin-bottom: 0;
+            transition: all 0.3s ease;
+            height: 100%;
+        }
+
+        .upload-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .upload-area {
+            border: 2px dashed #cbd5e1;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            background: #f8fafc;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .existing-files-inline {
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .existing-files-heading {
+            color: #374151;
+            font-weight: 600;
+            font-size: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .existing-files-heading i {
+            color: #3b82f6;
+        }
+
+        .upload-info {
+            text-align: center;
+        }
+
+        .inline-file-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.5rem;
+            margin-bottom: 0.5rem;
+            background: white;
+            border-radius: 0.375rem;
+            border: 1px solid #e2e8f0;
+            transition: all 0.2s ease;
+        }
+
+        .inline-file-item:hover {
+            border-color: #3b82f6;
+            box-shadow: 0 2px 4px rgba(59, 130, 246, 0.1);
+        }
+
+        .inline-file-name {
+            display: flex;
+            align-items: center;
+            font-weight: 500;
+            color: #1e293b;
+        }
+
+        .inline-file-name i {
+            color: #10b981;
+            margin-right: 0.5rem;
+        }
+
+        .inline-file-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .inline-btn {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.75rem;
+            border-radius: 0.25rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .inline-btn-use {
+            background: #10b981;
+            color: white;
+        }
+
+        .inline-btn-use:hover {
+            background: #059669;
+            transform: translateY(-1px);
+        }
+
+        .inline-btn-delete {
+            background: #ef4444;
+            color: white;
+        }
+
+        .inline-btn-delete:hover {
+            background: #dc2626;
+            transform: translateY(-1px);
+        }
+
+        .upload-area:hover {
+            border-color: #3b82f6;
+            background: #eff6ff;
+        }
+
+
+
+        .upload-icon {
+            font-size: 1.5rem;
+            color: #3b82f6;
+            margin-bottom: 0.5rem;
+            transition: all 0.2s ease;
+        }
+
+        .upload-title {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 0.25rem;
+            transition: all 0.2s ease;
+        }
+
+        .upload-text {
+            color: #64748b;
+            font-size: 0.8rem;
+            margin-bottom: 0.75rem;
+            transition: all 0.2s ease;
+        }
+
+        .browse-btn {
+            background: #3b82f6;
+            border: none;
+            color: white;
+            padding: 0.5rem 1.5rem;
+            border-radius: 0.375rem;
+            font-weight: 500;
+            font-size: 0.875rem;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .browse-btn:hover {
+            background: #2563eb;
+            color: white;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        /* Inline file row for existing files */
+        .existing-file-row {
+            background: #fff;
+            border-radius: 0.5rem;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 2px 6px -2px rgba(0,0,0,0.04);
+            transition: box-shadow 0.2s;
+        }
+        .existing-file-row:hover {
+            box-shadow: 0 4px 12px -2px rgba(59,130,246,0.10);
+            border-color: #3b82f6;
+        }
+
+        .file-info h6 {
+            color: #e0f2fe;
+            font-weight: 600;
+        }
+
+        .sheet-selector {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+            transition: all 0.2s ease;
+        }
+
+        .sheet-selector:hover {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            border-color: #3b82f6;
+        }
+
+        .sheet-select {
+            border: 1px solid #d1d5db;
+            border-radius: 0.5rem;
+            padding: 0.75rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .sheet-select:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .sheet-select option {
+            padding: 0.5rem;
+        }
+
+        .sheet-select option:disabled {
+            color: #9ca3af;
+            font-style: italic;
+        }
+
+        .btn-group-data {
+            background: #10b981;
+            border: none;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .btn-group-data:hover {
+            background: #059669;
+            color: white;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-group-data:disabled {
+            background: #9ca3af;
+            transform: none;
+        }
+
+        .btn-send {
+            background: #8b5cf6;
+            border: none;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .btn-send:hover {
+            background: #7c3aed;
+            color: white;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
+        }
+
+        .btn-send:disabled {
+            background: #9ca3af;
+            transform: none;
+        }
+
+        .btn-outline-light {
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            color: white;
+            transition: all 0.2s ease;
+        }
+
+        .btn-outline-light:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: white;
+            color: white;
+        }
+
+        .stats-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+            transition: all 0.2s ease;
+            cursor: default;
+        }
+
+        .stats-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .stats-card .stats-number {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stats-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #3b82f6;
+            margin-bottom: 0.5rem;
+        }
+
+        .stats-label {
+            color: #64748b;
+            font-size: 0.875rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .data-table {
+            background: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            border: 1px solid #e2e8f0;
+        }
+
+        .table-header {
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 0.75rem 0.75rem 0 0;
+        }
+
+        .table-header h5 {
+            margin: 0;
+            font-weight: 600;
+        }
+
+        .table {
+            margin-bottom: 0;
+        }
+
+        .table thead th {
+            background: #f8fafc;
+            border: none;
+            color: #475569;
+            font-weight: 600;
+            padding: 1rem;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .table tbody tr {
+            transition: all 0.2s ease;
+        }
+
+        .table tbody tr:hover {
+            background: #f8fafc;
+            transform: scale(1.01);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .table tbody tr {
+            transition: all 0.2s ease;
+        }
+
+        .table tbody td {
+            padding: 1rem;
+            border: none;
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: middle;
+            transition: all 0.2s ease;
+        }
+
+        .table tbody td:hover {
+            background: #f8fafc;
+        }
+
+        .recruiter-header {
+            background: linear-gradient(135deg, #eff6ff, #dbeafe);
+            color: #1e40af;
+            padding: 1rem;
+            margin: 0.5rem 0;
+            border-radius: 0.5rem;
+            text-align: center;
+            font-weight: 600;
+            border: 1px solid #bfdbfe;
+        }
+
+        .group-badge {
+            background: #10b981;
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 1rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .aging-badge {
+            background: #f59e0b;
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 1rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .position-badge {
+            background: #3b82f6;
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 1rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+            box-shadow: 0 2px 4px rgba(59, 130, 246, 0.2);
+        }
+
+        .aging-badge {
+            background: #f59e0b;
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 1rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+            box-shadow: 0 2px 4px rgba(245, 158, 11, 0.2);
+        }
+
+        .group-badge {
+            background: #10b981;
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 1rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+            box-shadow: 0 2px 4px rgba(16, 185, 129, 0.2);
+        }
+
+        .loading-spinner {
+            background: white;
+            border-radius: 0.75rem;
+            padding: 3rem;
+            text-align: center;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e2e8f0;
+        }
+
+        .loading-spinner .spinner-border {
+            width: 3rem;
+            height: 3rem;
+        }
+
+        .loading-spinner p {
+            color: #64748b;
+            font-weight: 500;
+            margin-top: 1rem;
+        }
+
+        .spinner-border {
+            width: 2.5rem;
+            height: 2.5rem;
+            color: #3b82f6;
+        }
+
+        .alert {
+            border: none;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .alert-danger {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+        }
+
+        .alert-danger i {
+            color: #fecaca;
+        }
+
+        .modal-content {
+            border: none;
+            border-radius: 0.75rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .modal-body {
+            padding: 2rem;
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, #f8fafc, #e2e8f0);
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .modal-footer {
+            background: #f8fafc;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .modal-title {
+            color: #1e293b;
+            font-weight: 600;
+        }
+
+        .modal-header {
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .card-title {
+            color: #1e293b;
+            font-weight: 600;
+            font-size: 1.125rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .card-title i {
+            margin-right: 0.5rem;
+        }
+
+        /* Email content and group selection styles */
+        .form-check-input:checked {
+            background-color: #3b82f6;
+            border-color: #3b82f6;
+        }
+
+        .form-check-label {
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .group-checkbox {
+            margin-top: 0.25rem;
+        }
+
+        .badge {
+            font-size: 0.75rem;
+            margin: 0.125rem;
+        }
+
+        .bg-primary {
+            background-color: #3b82f6 !important;
+        }
+
+        .bg-success {
+            background-color: #10b981 !important;
+        }
+
+        #emailSubjectDisplay, #emailBodyDisplay {
+            font-family: 'Courier New', monospace;
+            font-size: 0.875rem;
+            line-height: 1.5;
+        }
+
+        #emailBodyDisplay {
+            white-space: pre-wrap;
+        }
+
+        .modal-xl {
+            max-width: 90%;
+        }
+
+
+
+
+
+
+
+        .file-name {
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 0.5rem;
+        }
+
+        .file-info {
+            color: #64748b;
+            font-size: 0.875rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .file-actions {
+            display: flex;
+            gap: 0.4rem;
+            margin-top: auto;
+            flex-wrap: wrap;
+        }
+
+        .btn-use-file {
+            background: #10b981;
+            border: none;
+            color: white;
+            padding: 0.2rem 0.5rem;
+            border-radius: 0.375rem;
+            font-size: 0.7rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-right: 0.5rem;
+        }
+
+        .btn-use-file:hover {
+            background: #059669;
+            color: white;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-delete-file {
+            background: #ef4444;
+            border: none;
+            color: white;
+            padding: 0.2rem 0.5rem;
+            border-radius: 0.375rem;
+            font-size: 0.7rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-delete-file:hover {
+            background: #dc2626;
+            color: white;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3);
+        }
+
+        @media (max-width: 768px) {
+            .header-title {
+                font-size: 2rem;
+            }
+            
+            .nokia-logo {
+                height: 60px;
+            }
+            
+            .upload-area {
+                padding: 2rem 1rem;
+            }
+            
+            .btn-group {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .stats-card {
+                margin-bottom: 1rem;
+            }
+
+            .table-responsive {
+                font-size: 0.875rem;
+            }
+
+
+
+            .inline-file-item {
+                flex-direction: column;
+                gap: 0.5rem;
+                text-align: center;
+            }
+
+            .inline-file-actions {
+                justify-content: center;
+            }
+        }
+
+        table {
+    border-collapse: collapse;
+    width: 100%;
+    margin-bottom: 20px;
+    table-layout: fixed;
+}
+
+th, td {
+    border: 1px solid #ddd;
+    padding: 12px;
+    text-align: left;
+    white-space: normal;
+    word-wrap: break-word;
+    vertical-align: middle;
+}
+
+/* Column width specifications */
+th:nth-child(1), td:nth-child(1) { width: 5%; }  /* SI. No */
+th:nth-child(2), td:nth-child(2) { width: 10%; } /* RR No */
+th:nth-child(3), td:nth-child(3) { width: 25%; } /* RR Title */
+th:nth-child(4), td:nth-child(4) { width: 8%; }  /* No of Positions */
+th:nth-child(5), td:nth-child(5) { width: 8%; }  /* RR Aging */
+th:nth-child(6), td:nth-child(6) { width: 15%; } /* Recruiter/Manager Name */
+th:nth-child(7), td:nth-child(7) { width: 17%; } /* Email */
+th:nth-child(8), td:nth-child(8) { width: 12%; } /* Group Info */
+
+th {
+    background-color: #f2f2f2;
+    font-weight: bold;
+}
+
+.recruiter-header {
+    background-color: #e3f2fd;
+    padding: 15px;
+    text-align: center;
+    font-weight: bold;
+    border: 1px solid #bbd6fe;
+}
+
+/* Make sure the content is properly spaced */
+td code, td strong, td span, td a {
+    display: inline-block;
+    margin: 2px 0;
+}
+
+/* Improve badge styling in emails */
+.position-badge, .aging-badge, .group-badge {
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 90%;
+    white-space: nowrap;
+    display: inline-block;
+}
+
+/* Ensure proper spacing in email clients */
+body {
+    margin: 0;
+    padding: 20px;
+    font-family: Arial, sans-serif;
+}
+    </style>
+</head>
+<body>
+    <div class="main-header">
+        <div class="container">
+            <div class="text-center">
+                <div class="logo-container mb-3">
+                     <img src="{{ url_for('static', filename='Nokia_Logo_Gradient.jpeg') }}" alt="Logo" style="height:70px; margin-bottom:0.5rem;">
+                </div>
+                <h1 class="header-title">
+                    <i class="fas fa-chart-line me-3"></i>RR Summary Tool
+                </h1>
+                <p class="header-subtitle">Excel Data Processing & Email Management System</p>
+                <div class="nav-buttons">
+                    <a href="/" class="nav-btn active">
+                        <i class="fas fa-briefcase me-2"></i>RR Summary
+                    </a>
+                    <a href="/candidate-summary" class="nav-btn">
+                        <i class="fas fa-users me-2"></i>Candidate Summary
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container-fluid">
+
+        <div class="row g-4">
+            <!-- Upload Section (Left) -->
+            <div class="col-lg-6 col-12">
+                <div class="upload-card h-100">
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <div>
+                                <h5 class="card-title mb-2">
+                                    <i class="fas fa-cloud-upload-alt me-2 text-primary"></i>Upload Excel File
+                                </h5>
+                                <p class="text-muted mb-0">Upload your Nokia Requisition Report Excel file</p>
+                            </div>
+                            <div>
+                                <input type="file" id="fileInput" accept=".xlsx,.xls" class="d-none">
+                                <button class="btn browse-btn" onclick="document.getElementById('fileInput').click()">
+                                    <i class="fas fa-cloud-upload-alt me-2"></i>Upload File
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Existing Files Section (Right) -->
+            <div class="col-lg-6 col-12">
+                <div class="upload-card h-100">
+                    <div class="card-body p-4">
+                        <h6 class="existing-files-heading mb-3">
+                            <i class="fas fa-folder-open me-2"></i>Existing Files
+                        </h6>
+                        <div id="existingFilesList"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Email Settings and Content Toggle Buttons -->
+        <div class="section-divider"></div>
+        <div class="row g-4">
+            <div class="col-12 text-center">
+                <div class="d-flex justify-content-center gap-3 flex-wrap">
+                    <button class="btn btn-outline-primary btn-lg" onclick="toggleEmailSettings();" id="emailSettingsToggleBtn">
+                        <i class="fas fa-cog me-2"></i>Show Email Configuration
+                    </button>
+                    <button class="btn btn-primary btn-lg" onclick="toggleEmailContent()" id="emailContentToggleBtn">
+                        <i class="fas fa-envelope me-2"></i>Show Email Content Templates
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Email Settings Section - Hidden by Default -->
+        <div id="emailSettingsSection" style="display: none; background-color: #f8f9fa; border: 2px solid #007bff; padding: 20px; margin: 20px 0;">
+            <div class="section-divider"></div>
+            <div class="row g-4">
+                <div class="col-12">
+                    <div class="upload-card">
+                        <div class="card-body p-4">
+                            <h5 class="card-title mb-3">
+                                <i class="fas fa-cog me-2 text-primary"></i>Email Configuration
+                            </h5>
+                            <div class="row g-3">
+                                <div class="col-md-12">
+                                    <label for="emailProvider" class="form-label">
+                                        <i class="fas fa-server me-2"></i>Email Provider
+                                    </label>
+                                    <select class="form-select" id="emailProvider" onchange="updateEmailProviderSettings()">
+                                        <option value="gmail">Gmail (@gmail.com)</option>
+                                        <option value="outlook">Microsoft Outlook/Office 365 (@outlook.com, @hotmail.com)</option>
+                                        <option value="corporate">Corporate Email (@nokia.com, @company.com)</option>
+                                        <option value="corporate_graph">Corporate (Graph API) - No password</option>
+                                        <option value="custom">Custom SMTP Server</option>
+                                    </select>
+                                    <div class="form-text">Select your email provider for automatic SMTP configuration</div>
+                                </div>
+                            </div>
+                            <div class="row g-3 mt-2">
+                                <div class="col-md-6">
+                                    <label for="emailAddress" class="form-label">
+                                        <i class="fas fa-envelope me-2"></i>Email Address
+                                    </label>
+                                    <input type="email" class="form-control" id="emailAddress" placeholder="your.email@domain.com">
+                                    <div class="form-text" id="emailAddressHelp">Enter your email address</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="emailPassword" class="form-label">
+                                        <i class="fas fa-key me-2"></i>Password
+                                    </label>
+                                    <div class="input-group">
+                                        <input type="password" class="form-control" id="emailPassword" placeholder="Enter your email password">
+                                        <button class="btn btn-outline-secondary" type="button" onclick="togglePasswordVisibility()">
+                                            <i class="fas fa-eye" id="passwordToggleIcon"></i>
+                                        </button>
+                                    </div>
+                                    <div class="form-text" id="emailPasswordHelp">
+                                        <a href="https://support.google.com/accounts/answer/185833" target="_blank" class="text-decoration-none">
+                                            <i class="fas fa-info-circle me-1"></i>How to get Gmail app password?
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row g-3 mt-2" id="customSmtpSettings" style="display: none;">
+                                <div class="col-md-6">
+                                    <label for="smtpServer" class="form-label">
+                                        <i class="fas fa-server me-2"></i>SMTP Server
+                                    </label>
+                                    <input type="text" class="form-control" id="smtpServer" placeholder="smtp.gmail.com">
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="smtpPort" class="form-label">
+                                        <i class="fas fa-plug me-2"></i>SMTP Port
+                                    </label>
+                                    <input type="number" class="form-control" id="smtpPort" placeholder="587">
+                                </div>
+                            </div>
+                            <div class="row mt-3">
+                                <div class="col-12">
+                                    <button class="btn btn-success" onclick="saveEmailSettings()">
+                                        <i class="fas fa-save me-2"></i>Save Email Settings
+                                    </button>
+                                    <button class="btn btn-outline-secondary ms-2" onclick="testEmailConnection()">
+                                        <i class="fas fa-paper-plane me-2"></i>Test Connection
+                                    </button>
+                                </div>
+                            </div>
+                            <div id="emailSettingsStatus" class="mt-3"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+        <!-- Email Content Section - Hidden by Default -->
+        <div id="emailContentSection" style="display: none;">
+            <div class="section-divider"></div>
+            <div class="row g-2">
+                <div class="col-12">
+                    <div class="data-table">
+                        <div class="table-header">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-envelope me-2"></i>Email Content Templates
+                                </h5>
+                                <div class="d-flex gap-2">
+                                    <button class="btn btn-sm btn-outline-light" onclick="editEmailContent('recruiter')">
+                                        <i class="fas fa-edit me-1"></i>Edit Recruiter Template
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-light" onclick="editEmailContent('manager')">
+                                        <i class="fas fa-edit me-1"></i>Edit Manager Template
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="p-2">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h6 class="mb-1">Recruiter Email Template:</h6>
+                                    <div class="card">
+                                        <div class="card-header p-2">
+                                            <strong>Subject:</strong> <span id="recruiterSubjectDisplay">Loading...</span>
+                                        </div>
+                                        <div class="card-body p-2">
+                                            <h6 class="mb-1">Body:</h6>
+                                            <div id="recruiterBodyDisplay" class="p-1 bg-light rounded border" style="font-family: 'Courier New', monospace; font-size: 0.6rem; white-space: pre-wrap; line-height: 1.0;"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <h6 class="mb-1">Manager Email Template:</h6>
+                                    <div class="card">
+                                        <div class="card-header p-2">
+                                            <strong>Subject:</strong> <span id="managerSubjectDisplay">Loading...</span>
+                                        </div>
+                                        <div class="card-body p-2">
+                                            <h6 class="mb-1">Body:</h6>
+                                            <div id="managerBodyDisplay" class="p-1 bg-light rounded border" style="font-family: 'Courier New', monospace; font-size: 0.6rem; white-space: pre-wrap; line-height: 1.0;"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+                <div class="section-divider"></div>
+
+                <!-- File Info Section -->
+                <div id="fileInfo" class="file-info" style="display: none;">
+                    <div class="row align-items-center">
+                        <div class="col-md-6">
+                            <h6 class="mb-2" style="color:black">
+                                <i class="fas fa-file-excel me-2"></i>File Information
+                            </h6>
+                            <p class="mb-1 fw-bold" id="fileName"></p>
+                            <small class="text-white-50">File successfully uploaded and processed</small>
+                        </div>
+                        <div class="col-md-6 text-md-end">
+                            <div class="d-flex flex-column align-items-end">
+                                <span class="fw-bold" id="fileSize"></span>
+                                <span class="text-white-50" id="sheetCount"></span> sheets available
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sheet Selection Section -->
+                <div id="sheetSelector" class="sheet-selector" style="display: none;">
+                    <div class="row align-items-center">
+                        <div class="col-md-7">
+                            <h5 class="mb-3">
+                                <i class="fas fa-layer-group me-2 text-info"></i>Select Excel Sheet
+                            </h5>
+                            <p class="text-muted mb-3">Choose the sheet containing your RR data to process</p>
+                            <select class="form-select sheet-select" id="sheetSelect">
+                                <option value="">Choose a sheet...</option>
+                            </select>
+                        </div>
+                        <div class="col-md-5 text-md-end mt-3 mt-md-0">
+                            <div class="d-flex flex-column gap-2">
+                                <div class="btn-group w-100" role="group">
+                                    <button class="btn btn-group-data" id="groupRecruiterBtn" disabled>
+                                        <i class="fas fa-users me-2"></i>Generate Recruiter Groups
+                                    </button>
+                                    <button class="btn btn-group-data" id="groupManagerBtn" disabled>
+                                        <i class="fas fa-user-tie me-2"></i>Generate Manager Groups
+                                    </button>
+                                </div>
+                                <button class="btn btn-send w-100 mb-2" id="sendMailsBtn" disabled>
+                                    <i class="fas fa-paper-plane me-2"></i>Send Mails
+                                </button>
+                                <button class="btn btn-info w-100 mb-2" id="openOutlookBtn" disabled>
+                                    <i class="fas fa-envelope me-2"></i>Open in Outlook (Draft)
+                                </button>
+                                <button class="btn btn-warning w-100 mt-2" id="autoSendBtn" disabled>
+                                    <i class="fas fa-paper-plane me-2"></i>Open and Auto-Send via Outlook
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-divider"></div>
+
+                <!-- Stats Section -->
+                <div id="statsSection" class="row" style="display: none;">
+                    <div class="col-12 mb-3">
+                        <h5 class="text-center text-muted">
+                            <i class="fas fa-chart-bar me-2"></i>Data Summary
+                        </h5>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stats-card">
+                            <div class="stats-number" id="totalRecruiters">0</div>
+                            <div class="stats-label">Total Recruiters</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stats-card">
+                            <div class="stats-number" id="totalManagers">0</div>
+                            <div class="stats-label">Total Managers</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stats-card">
+                            <div class="stats-number" id="totalRRs">0</div>
+                            <div class="stats-label">Total RRs</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stats-card">
+                            <div class="stats-number" id="totalPositions">0</div>
+                            <div class="stats-label">Total Positions</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-divider"></div>
+
+                <!-- Email Content Section -->
+                <div id="emailContentDisplaySection" style="display: none;">
+                    <div class="data-table">
+                        <div class="table-header">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-envelope me-2"></i>
+                                    <span id="emailContentTitle">Email Content Template</span>
+                                </h5>
+                                <div class="d-flex gap-2">
+                                    <button class="btn btn-sm btn-outline-light" onclick="editEmailContent()">
+                                        <i class="fas fa-edit me-1"></i>Edit Content
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-light" onclick="previewEmailContent()">
+                                        <i class="fas fa-eye me-1"></i>Preview
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="p-4">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h6 class="mb-3">Subject Template:</h6>
+                                    <div id="emailSubjectDisplay" class="p-3 bg-light rounded border"></div>
+                                </div>
+                                <div class="col-md-6">
+                                    <h6 class="mb-3">Body Template:</h6>
+                                    <div id="emailBodyDisplay" class="p-3 bg-light rounded border" style="max-height: 300px; overflow-y: auto;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Group Selection Section -->
+                <div id="groupSelectionSection" style="display: none;">
+                    <div class="data-table">
+                        <div class="table-header">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-check-square me-2"></i>
+                                    <span>Select Groups for Email</span>
+                                </h5>
+                                <div class="d-flex gap-2">
+                                    <button class="btn btn-sm btn-outline-light" onclick="selectAllGroups()">
+                                        <i class="fas fa-check-double me-1"></i>Select All
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-light" onclick="deselectAllGroups()">
+                                        <i class="fas fa-times me-1"></i>Deselect All
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="p-4">
+                            <div id="groupCheckboxes" class="row g-3"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Data Display Section -->
+                <div id="dataSection" style="display: none;">
+                    <div class="data-table">
+                        <div class="table-header">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-table me-2"></i>
+                                    <span id="tableTitle">RR Summary - Grouped by Recruiter</span>
+                                </h5>
+                                <div class="d-flex gap-2">
+                                    <button class="btn btn-sm btn-outline-light" onclick="exportToExcel()">
+                                        <i class="fas fa-download me-1"></i>Export
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-light" onclick="printTable()">
+                                        <i class="fas fa-print me-1"></i>Print
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0" id="dataTable">
+                                <thead>
+                                    <tr>
+                                        <th>SI. No</th>
+                                        <th>RR No</th>
+                                        <th>RR Title</th>
+                                        <th>No of Positions</th>
+                                        <th>RR Aging</th>
+                                        <th id="groupNameHeader">Recruiter Name</th>
+                                        <th id="groupEmailHeader">Recruiter Email</th>
+                                        <th>Group Info</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dataTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Loading Spinner -->
+                <div id="loadingSpinner" class="loading-spinner" style="display: none;">
+                    <div class="spinner-border" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="mt-3 text-muted">Processing Excel file...</p>
+                </div>
+
+                <!-- Error Alert -->
+                <div id="errorAlert" class="alert alert-danger" style="display: none;" role="alert">
+                    <i class="fas fa-exclamation-triangle me-2"></i><span id="errorMessage"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Email Content Edit Modal -->
+    <div class="modal fade" id="emailContentModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title"><i class="fas fa-edit me-2"></i>Edit Email Content</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <div class="row mb-3">
+              <div class="col-12">
+                <h6 class="mb-2">Language Support:</h6>
+                <div class="d-flex gap-2 flex-wrap">
+                  <button type="button" class="btn btn-sm btn-outline-primary" onclick="loadLanguageExample('english')">English</button>
+                  <button type="button" class="btn btn-sm btn-outline-primary" onclick="loadLanguageExample('kannada')">ಕನ್ನಡ (Kannada)</button>
+                  <button type="button" class="btn btn-sm btn-outline-primary" onclick="loadLanguageExample('hindi')">हिंदी (Hindi)</button>
+                  <button type="button" class="btn btn-sm btn-outline-primary" onclick="loadLanguageExample('tamil')">தமிழ் (Tamil)</button>
+                </div>
+                <small class="text-muted">Click any language to see example templates. Content will be sent exactly as entered.</small>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-md-6">
+                <h6 class="mb-3">Subject Template:</h6>
+                <textarea id="emailSubjectEdit" class="form-control" rows="2" placeholder="Enter subject template in any language (Kannada, English, Hindi, etc.)..."></textarea>
+                <small class="text-muted">Use {group_name}, {total_rrs}, {total_positions} as placeholders. Content will be sent exactly as entered.</small>
+              </div>
+              <div class="col-md-6">
+                <h6 class="mb-3">Body Template:</h6>
+                <textarea id="emailBodyEdit" class="form-control" rows="15" placeholder="Enter body template in any language (Kannada, English, Hindi, etc.)..."></textarea>
+                <small class="text-muted">Use {group_name}, {group_email}, {total_rrs}, {total_positions}, {table_html}, {sender_name} as placeholders. Content will be sent exactly as entered.</small>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-warning" onclick="restoreDefaultFormat()">
+              <i class="fas fa-undo me-1"></i>Restore Default Format
+            </button>
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="button" class="btn btn-primary" onclick="saveEmailContent()">Save Changes</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Email Preview Modal -->
+    <div class="modal fade" id="emailPreviewModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title"><i class="fas fa-eye me-2"></i>Email Preview</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <div class="mb-3">
+              <strong>Subject:</strong> <span id="previewSubject"></span>
+            </div>
+            <div id="previewBody" style="border: 1px solid #ddd; padding: 15px; max-height: 500px; overflow-y: auto;"></div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Send Result Modal -->
+    <div class="modal fade" id="sendResultModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title"><i class="fas fa-paper-plane me-2"></i>Send Mails Result</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <div class="row text-center mb-3">
+                        <div class="col">
+                            <div class="stats-card">
+                                <div class="stats-number" id="sentCount">0</div>
+                                <div class="stats-label">Sent</div>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="stats-card">
+                                <div class="stats-number" id="failedCount">0</div>
+                                <div class="stats-label">Failed</div>
+                            </div>
+                        </div>
+            </div>
+            <div id="sendDetails"></div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Fallback: ensure toggleEmailSettings exists even if later scripts error out
+        (function(){
+            function fallbackToggle(){
+                var section = document.getElementById('emailSettingsSection');
+                var btn = document.getElementById('emailSettingsToggleBtn');
+                if(!section || !btn){ return; }
+                var isHidden = (section.style.display === 'none' || section.style.display === '');
+                section.style.display = isHidden ? 'block' : 'none';
+                btn.innerHTML = isHidden ? '<i class="fas fa-times me-2"></i>Hide Email Configuration'
+                                         : '<i class="fas fa-cog me-2"></i>Show Email Configuration';
+                btn.classList.toggle('btn-outline-primary', !isHidden);
+                btn.classList.toggle('btn-outline-secondary', isHidden);
+            }
+            if(typeof window.toggleEmailSettings !== 'function'){
+                window.toggleEmailSettings = fallbackToggle;
+            }
+            document.addEventListener('DOMContentLoaded', function(){
+                if(typeof window.toggleEmailSettings !== 'function'){
+                    window.toggleEmailSettings = fallbackToggle;
+                }
+            });
+        })();
+    </script>
+    <script>
+        let currentFile = null;
+        let currentFileId = null;
+        let currentSheetData = null;
+        let currentGroupedData = null;
+
+        // Toggle Email Settings Function
+        function toggleEmailSettings() {
+            console.log('toggleEmailSettings called');
+            
+            const emailSettingsSection = document.getElementById('emailSettingsSection');
+            const toggleBtn = document.getElementById('emailSettingsToggleBtn');
+            
+            console.log('emailSettingsSection found:', !!emailSettingsSection);
+            console.log('toggleBtn found:', !!toggleBtn);
+            
+            if (!emailSettingsSection) {
+                console.error('emailSettingsSection element not found!');
+                return;
+            }
+            
+            if (!toggleBtn) {
+                console.error('toggleBtn element not found!');
+                return;
+            }
+            
+            // Toggle visibility
+            if (emailSettingsSection.style.display === 'none' || emailSettingsSection.style.display === '') {
+                // Show the section
+                emailSettingsSection.style.display = 'block';
+                
+                // Update button
+                toggleBtn.innerHTML = '<i class="fas fa-times me-2"></i>Hide Email Configuration';
+                toggleBtn.classList.remove('btn-outline-primary');
+                toggleBtn.classList.add('btn-outline-secondary');
+                
+                console.log('Email settings section is now visible');
+            } else {
+                // Hide the section
+                emailSettingsSection.style.display = 'none';
+                
+                // Update button
+                toggleBtn.innerHTML = '<i class="fas fa-cog me-2"></i>Show Email Configuration';
+                toggleBtn.classList.remove('btn-outline-secondary');
+                toggleBtn.classList.add('btn-outline-primary');
+                
+                console.log('Email settings section is now hidden');
+            }
+        }
+
+        // Email Provider Settings Functions
+        function updateEmailProviderSettings() {
+            const provider = document.getElementById('emailProvider').value;
+            const emailAddressHelp = document.getElementById('emailAddressHelp');
+            const emailPasswordHelp = document.getElementById('emailPasswordHelp');
+            const customSmtpSettings = document.getElementById('customSmtpSettings');
+            const smtpServer = document.getElementById('smtpServer');
+            const smtpPort = document.getElementById('smtpPort');
+            
+            // Reset custom SMTP settings visibility
+            customSmtpSettings.style.display = 'none';
+            
+            switch(provider) {
+                case 'gmail':
+                    emailAddressHelp.textContent = 'Enter your Gmail address (e.g., your.email@gmail.com)';
+                    emailPasswordHelp.innerHTML = '<a href="https://support.google.com/accounts/answer/185833" target="_blank" class="text-decoration-none"><i class="fas fa-info-circle me-1"></i>How to get Gmail app password?</a>';
+                    smtpServer.value = 'smtp.gmail.com';
+                    smtpPort.value = '587';
+                    break;
+                    
+                case 'outlook':
+                    emailAddressHelp.textContent = 'Enter your Outlook/Office 365 email (e.g., your.email@outlook.com)';
+                    emailPasswordHelp.innerHTML = '<i class="fas fa-info-circle me-1"></i>Use your regular Outlook password or app password if 2FA is enabled';
+                    smtpServer.value = 'smtp-mail.outlook.com';
+                    smtpPort.value = '587';
+                    break;
+                    
+                case 'corporate':
+                    emailAddressHelp.textContent = 'Enter your corporate email (e.g., your.name@nokia.com)';
+                    emailPasswordHelp.innerHTML = '<i class="fas fa-info-circle me-1"></i>Use your corporate email password. For Nokia, this typically uses Office 365 SMTP.';
+                    smtpServer.value = 'smtp.office365.com';
+                    smtpPort.value = '587';
+                    break;
+                case 'corporate_graph':
+                    emailAddressHelp.textContent = 'Enter your corporate email (e.g., your.name@nokia.com)';
+                    emailPasswordHelp.innerHTML = '<i class="fas fa-info-circle me-1"></i>No password required. You will sign in via Microsoft login when testing/sending.';
+                    customSmtpSettings.style.display = 'none';
+                    smtpServer.value = '';
+                    smtpPort.value = '';
+                    break;
+                    
+                case 'custom':
+                    emailAddressHelp.textContent = 'Enter your email address';
+                    emailPasswordHelp.innerHTML = '<i class="fas fa-info-circle me-1"></i>Enter your email password or app password';
+                    customSmtpSettings.style.display = 'block';
+                    smtpServer.value = '';
+                    smtpPort.value = '';
+                    break;
+            }
+        }
+
+        function togglePasswordVisibility() {
+            const passwordInput = document.getElementById('emailPassword');
+            const toggleIcon = document.getElementById('passwordToggleIcon');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleIcon.classList.remove('fa-eye');
+                toggleIcon.classList.add('fa-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                toggleIcon.classList.remove('fa-eye-slash');
+                toggleIcon.classList.add('fa-eye');
+            }
+        }
+
+        function saveEmailSettings() {
+            const provider = document.getElementById('emailProvider').value;
+            const emailAddress = document.getElementById('emailAddress').value.trim();
+            const emailPassword = document.getElementById('emailPassword').value.trim();
+            const smtpServer = document.getElementById('smtpServer').value.trim();
+            const smtpPort = document.getElementById('smtpPort').value.trim();
+            
+            if (!emailAddress) { showEmailSettingsStatus('Please enter email address', 'error'); return; }
+            if (provider !== 'corporate_graph' && !emailPassword) { showEmailSettingsStatus('Please enter password/app password', 'error'); return; }
+            
+            // Validate email format
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(emailAddress)) {
+                showEmailSettingsStatus('Please enter a valid email address', 'error');
+                return;
+            }
+            
+            // For custom SMTP, validate server and port
+            if (provider === 'custom') {
+                if (!smtpServer || !smtpPort) {
+                    showEmailSettingsStatus('Please fill in both SMTP server and port for custom configuration', 'error');
+                    return;
+                }
+            }
+            
+            // Save to localStorage for persistence
+            const emailConfig = {
+                provider: provider,
+                emailAddress: emailAddress,
+                emailPassword: emailPassword,
+                smtpServer: smtpServer,
+                smtpPort: smtpPort
+            };
+            
+            localStorage.setItem('emailConfig', JSON.stringify(emailConfig));
+            
+            showEmailSettingsStatus('Email settings saved successfully!', 'success');
+        }
+
+        function testEmailConnection() {
+            const provider = document.getElementById('emailProvider').value;
+            const emailAddress = document.getElementById('emailAddress').value.trim();
+            const emailPassword = document.getElementById('emailPassword').value.trim();
+            const smtpServer = document.getElementById('smtpServer').value.trim();
+            const smtpPort = document.getElementById('smtpPort').value.trim();
+            
+            if (!emailAddress) { showEmailSettingsStatus('Please enter email address', 'error'); return; }
+            if (provider !== 'corporate_graph' && !emailPassword) { showEmailSettingsStatus('Please enter password/app password', 'error'); return; }
+            
+            showEmailSettingsStatus('Testing email connection...', 'info');
+            
+            // Send a test request to the backend (Graph path vs SMTP)
+            const endpoint = provider === 'corporate_graph' ? '/test-graph-connection' : '/test-email-connection';
+            fetch(endpoint, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    provider: provider,
+                    email_address: emailAddress,
+                    email_password: emailPassword,
+                    smtp_server: smtpServer,
+                    smtp_port: smtpPort
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showEmailSettingsStatus('Email connection test successful!', 'success');
+                } else {
+                    showEmailSettingsStatus('Email connection test failed: ' + data.error, 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error testing email connection:', error);
+                showEmailSettingsStatus('Error testing email connection', 'error');
+            });
+        }
+
+        function showEmailSettingsStatus(message, type) {
+            const statusDiv = document.getElementById('emailSettingsStatus');
+            const alertClass = type === 'success' ? 'alert-success' : type === 'error' ? 'alert-danger' : 'alert-info';
+            
+            statusDiv.innerHTML = `
+                <div class="alert ${alertClass} alert-dismissible fade show" role="alert">
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            `;
+        }
+
+        function loadSavedEmailSettings() {
+            const savedConfig = localStorage.getItem('emailConfig');
+            
+            if (savedConfig) {
+                try {
+                    const emailConfig = JSON.parse(savedConfig);
+                    
+                    // Set form values
+                    document.getElementById('emailProvider').value = emailConfig.provider || 'gmail';
+                    document.getElementById('emailAddress').value = emailConfig.emailAddress || '';
+                    document.getElementById('emailPassword').value = emailConfig.emailPassword || '';
+                    document.getElementById('smtpServer').value = emailConfig.smtpServer || '';
+                    document.getElementById('smtpPort').value = emailConfig.smtpPort || '';
+                    
+                    // Update provider settings
+                    updateEmailProviderSettings();
+                } catch (error) {
+                    console.error('Error loading saved email settings:', error);
+                }
+            }
+        }
+
+        // Load saved email settings when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            loadSavedEmailSettings();
+        });
+
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const fileInfo = document.getElementById('fileInfo');
+        const sheetSelector = document.getElementById('sheetSelector');
+        const sheetSelect = document.getElementById('sheetSelect');
+        const groupRecruiterBtn = document.getElementById('groupRecruiterBtn');
+        const groupManagerBtn = document.getElementById('groupManagerBtn');
+        const sendMailsBtn = document.getElementById('sendMailsBtn');
+        const openOutlookBtn = document.getElementById('openOutlookBtn');
+        const autoSendBtn = document.getElementById('autoSendBtn');
+        const dataSection = document.getElementById('dataSection');
+        const emailContentSection = document.getElementById('emailContentSection');
+        const groupSelectionSection = document.getElementById('groupSelectionSection');
+        const dataTableBody = document.getElementById('dataTableBody');
+        const loadingSpinner = document.getElementById('loadingSpinner');
+        const errorAlert = document.getElementById('errorAlert');
+        const errorMessage = document.getElementById('errorMessage');
+        const statsSection = document.getElementById('statsSection');
+        let currentGroupType = 'recruiter'; // 'recruiter' or 'manager'
+
+        document.addEventListener('DOMContentLoaded', function() { 
+            setupEventListeners(); 
+            loadExistingFiles();
+        });
+
+        function setupEventListeners() {
+            fileInput.addEventListener('change', handleFileSelect);
+            sheetSelect.addEventListener('change', handleSheetChange);
+            groupRecruiterBtn.addEventListener('click', () => generateGroups('recruiter'));
+            groupManagerBtn.addEventListener('click', () => generateGroups('manager'));
+            sendMailsBtn.addEventListener('click', sendMails);
+            openOutlookBtn.addEventListener('click', () => openOutlookDrafts(false));
+            autoSendBtn.addEventListener('click', () => openOutlookDrafts(true));
+        }
+
+        function loadExistingFiles() {
+            console.log('Loading existing files...');
+            fetch('/existing_files')
+                .then(response => {
+                    console.log('Load existing files response status:', response.status);
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    console.log('Load existing files data:', data);
+                    if (data.success && data.files && data.files.length > 0) {
+                        displayExistingFiles(data.files);
+                    } else if (data.success && (!data.files || data.files.length === 0)) {
+                        displayExistingFiles([]);
+                    } else {
+                        console.error('Failed to load existing files:', data.error);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading existing files:', error);
+                    // Don't show error to user for this, just log it
+                });
+        }
+
+        function displayExistingFiles(files) {
+            const existingFilesList = document.getElementById('existingFilesList');
+            const existingFilesInline = document.getElementById('existingFilesInline');
+
+            // Update the main existing files section (right side)
+            existingFilesList.innerHTML = '';
+
+            if (files.length === 0) {
+                existingFilesList.innerHTML = `
+                    <div class="text-center w-100 py-3">
+                        <i class="fas fa-folder-open fa-lg mb-2" style="opacity: 0.5;"></i>
+                        <p class="mb-0" style="opacity: 0.7; font-size: 0.875rem;">No files uploaded yet</p>
+                    </div>
+                `;
+            } else {
+                files.forEach(file => {
+                    const fileRow = document.createElement('div');
+                    fileRow.className = 'existing-file-row d-flex align-items-center mb-3 p-2';
+                    fileRow.style.gap = '1rem';
+                    fileRow.innerHTML = `
+                        <div class="file-name mb-0 d-flex align-items-center" style="min-width: 120px;">
+                            <i class="fas fa-file-excel me-2"></i><span>${file.filename}</span>
+                        </div>
+                        <div class="file-info mb-0 text-muted" style="font-size:0.95em; min-width: 160px;">
+                            <span>Size: ${formatFileSize(file.file_size)}</span><br>
+                            <span>Uploaded: ${file.upload_date}</span>
+                        </div>
+                        <div class="file-actions d-flex align-items-center" style="gap:0.5rem;">
+                            <button class="btn btn-use-file" onclick="useExistingFile('${file.file_id}')">
+                                USE
+                            </button>
+                            <button class="btn btn-delete-file" onclick="deleteFile('${file.file_id}')">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    `;
+                    existingFilesList.appendChild(fileRow);
+                });
+            }
+            
+            // Update the inline existing files section (in upload area)
+            existingFilesInline.innerHTML = '';
+            
+            if (files.length === 0) {
+                existingFilesInline.innerHTML = `
+                    <div class="text-center py-2">
+                        <p class="text-muted mb-0 small">No files uploaded yet</p>
+                    </div>
+                `;
+            } else {
+                files.forEach(file => {
+                    const fileItem = document.createElement('div');
+                    fileItem.className = 'inline-file-item';
+                    fileItem.innerHTML = `
+                        <div class="inline-file-name">
+                            <i class="fas fa-file-excel"></i>
+                            <span>${file.filename}</span>
+                        </div>
+                        <div class="inline-file-actions">
+                            <button class="inline-btn inline-btn-use" onclick="useExistingFile('${file.file_id}')">
+                                Use
+                            </button>
+                            <button class="inline-btn inline-btn-delete" onclick="deleteFile('${file.file_id}')">
+                                Delete
+                            </button>
+                        </div>
+                    `;
+                    existingFilesInline.appendChild(fileItem);
+                });
+            }
+        }
+
+        function useExistingFile(fileId) {
+            console.log('Using existing file:', fileId);
+            currentFileId = fileId;
+            showLoading(true);
+            hideError();
+            
+            // Get file info and sheets
+            fetch('/existing_files')
+                .then(response => {
+                    console.log('Response status:', response.status);
+                    return response.json();
+                })
+                .then(data => {
+                    console.log('Existing files data:', data);
+                    if (data.success) {
+                        const file = data.files.find(f => f.file_id === fileId);
+                        console.log('Found file:', file);
+                        if (file) {
+                            // Process the existing file directly
+                            processExistingFile(fileId, file);
+                        } else {
+                            showError('File not found');
+                            showLoading(false);
+                        }
+                    } else {
+                        showError('Failed to load file information');
+                        showLoading(false);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error using existing file:', error);
+                    showError('Error loading existing file');
+                    showLoading(false);
+                });
+        }
+
+        function processExistingFile(fileId, fileInfo) {
+            console.log('Processing existing file:', fileId, fileInfo);
+            // Get sheet information for the existing file using the upload endpoint
+            fetch('/upload', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    file_id: fileId,
+                    use_existing: true
+                })
+            })
+            .then(response => {
+                console.log('Upload response status:', response.status);
+                return response.json();
+            })
+            .then(data => {
+                console.log('Upload response data:', data);
+                if (data.success) {
+                    displayFileInfo(fileInfo, data.sheets);
+                    populateSheetSelector(data.sheets);
+                    showSheetSelector();
+                    showLoading(false);
+                } else {
+                    showError(data.error || 'Failed to process existing file');
+                    showLoading(false);
+                }
+            })
+            .catch(error => {
+                console.error('Error processing existing file:', error);
+                showError('Error processing existing file');
+                showLoading(false);
+            });
+        }
+
+        function deleteFile(fileId) {
+            if (confirm('Are you sure you want to delete this file? This action cannot be undone.')) {
+                fetch(`/delete_file/${fileId}`, {
+                    method: 'DELETE'
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Remove from display and reload
+                        loadExistingFiles();
+                        if (currentFileId === fileId) {
+                            // Clear current file if it was deleted
+                            currentFileId = null;
+                            fileInfo.style.display = 'none';
+                            sheetSelector.style.display = 'none';
+                            dataSection.style.display = 'none';
+                            statsSection.style.display = 'none';
+                        }
+                    } else {
+                        showError(data.error || 'Failed to delete file');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error deleting file:', error);
+                    showError('Error deleting file');
+                });
+            }
+        }
+
+        function handleFileSelect(e) { const file = e.target.files[0]; if (file) { handleFile(file); } }
+
+        function handleFile(file) {
+            if (!file.name.match(/\.(xlsx|xls)$/)) { showError('Please select a valid Excel file (.xlsx or .xls)'); return; }
+            if (file.size > 16 * 1024 * 1024) { showError('File size too large. Maximum size is 16MB.'); return; }
+            showLoading(true); hideError(); currentFile = file; uploadFile(file);
+        }
+
+        function uploadFile(file) {
+            const formData = new FormData(); formData.append('file', file);
+            fetch('/test').then(r=>r.json()).then(_=> fetch('/upload', { method:'POST', body: formData }))
+            .then(response => { if (!response.ok) throw new Error(`HTTP ${response.status}`); return response.json(); })
+            .then(data => {
+                if (data.success) { 
+                    currentFileId = data.file_id; 
+                    displayFileInfo(file, data.sheets); 
+                    populateSheetSelector(data.sheets); 
+                    showSheetSelector(); 
+                    showLoading(false);
+                    // Reload existing files list after successful upload
+                    loadExistingFiles();
+                }
+                else { showError(data.error || 'Upload failed'); showLoading(false); }
+            })
+            .catch(error => { console.error('Upload error:', error); showError('Upload failed. ' + error.message); showLoading(false); });
+        }
+
+        function displayFileInfo(file, sheets) { 
+            // Handle both new uploads and existing files
+            const fileName = file.name || file.filename;
+            const fileSize = file.size || file.file_size;
+            
+            document.getElementById('fileName').textContent = fileName; 
+            document.getElementById('fileSize').textContent = formatFileSize(fileSize); 
+            document.getElementById('sheetCount').textContent = Object.keys(sheets).length; 
+            fileInfo.style.display = 'block'; 
+        }
+        function formatFileSize(bytes) { if (bytes === 0) return '0 Bytes'; const k = 1024; const sizes = ['Bytes','KB','MB','GB']; const i = Math.floor(Math.log(bytes)/Math.log(k)); return parseFloat((bytes/Math.pow(k,i)).toFixed(2)) + ' ' + sizes[i]; }
+        function populateSheetSelector(sheets) { sheetSelect.innerHTML = '<option value="">Choose a sheet...</option>'; Object.keys(sheets).forEach(sheetName => { const sheet = sheets[sheetName]; const option = document.createElement('option'); option.value = sheetName; option.textContent = sheet.error ? `${sheetName} (Error)` : `${sheetName} (${sheet.rows} rows, ${sheet.columns.length} columns)`; option.disabled = !!sheet.error; sheetSelect.appendChild(option); }); }
+        function handleSheetChange(e) { 
+            const selectedSheet = e.target.value; 
+            if (selectedSheet) { 
+                groupRecruiterBtn.disabled = false; 
+                groupManagerBtn.disabled = false; 
+                sendMailsBtn.disabled = false; 
+                openOutlookBtn.disabled = false; 
+                autoSendBtn.disabled = false;
+                dataSection.style.display = 'none'; 
+                statsSection.style.display = 'none'; 
+            } else { 
+                groupRecruiterBtn.disabled = true; 
+                groupManagerBtn.disabled = true; 
+                sendMailsBtn.disabled = true; 
+                openOutlookBtn.disabled = true; 
+                autoSendBtn.disabled = true;
+            } 
+        }
+
+        function generateGroups(groupType) {
+            if (!currentFileId || !sheetSelect.value) { showError('No file or sheet selected'); return; }
+            currentGroupType = groupType;
+            showLoading(true); hideError();
+            fetch('/process_sheet', { 
+                method:'POST', 
+                headers:{ 'Content-Type':'application/json' }, 
+                body: JSON.stringify({ 
+                    file_id: currentFileId, 
+                    sheet_name: sheetSelect.value,
+                    group_type: groupType 
+                }) 
+            })
+            .then(r=>r.json()).then(data => {
+                if (data.success) { 
+                    displayGroupedData(data, groupType); 
+                    displayStats(data, groupType); 
+                    showLoading(false); 
+                    dataSection.style.display='block'; 
+                    statsSection.style.display='block'; 
+                }
+                else { showError(data.error || 'Processing failed'); showLoading(false); }
+            }).catch(err => { showError('Processing failed: ' + err.message); showLoading(false); });
+        }
+
+        function sendMails() {
+            if (!currentFileId || !sheetSelect.value) { showError('No file or sheet selected'); return; }
+            
+            // Get selected groups
+            const selectedGroups = [];
+            document.querySelectorAll('.group-checkbox:checked').forEach(checkbox => {
+                selectedGroups.push(checkbox.value);
+            });
+            
+            if (selectedGroups.length === 0) {
+                showError('Please select at least one group to send emails');
+                return;
+            }
+            
+            showLoading(true); hideError();
+            // Get email credentials from the form
+            const provider = document.getElementById('emailProvider').value;
+            const emailAddress = document.getElementById('emailAddress').value.trim();
+            const emailPassword = document.getElementById('emailPassword').value.trim();
+            const smtpServer = document.getElementById('smtpServer').value.trim();
+            const smtpPort = document.getElementById('smtpPort').value.trim();
+            
+            if (!emailAddress || !emailPassword) {
+                showError('Please configure your email address and password in the Email Configuration section first');
+                return;
+            }
+            
+            fetch('/send_emails', { 
+                method:'POST', 
+                headers:{ 'Content-Type':'application/json' }, 
+                body: JSON.stringify({ 
+                    file_id: currentFileId, 
+                    sheet_name: sheetSelect.value,
+                    group_type: currentGroupType,
+                    selected_groups: selectedGroups,
+                    provider: provider,
+                    email_address: emailAddress,
+                    email_password: emailPassword,
+                    smtp_server: smtpServer,
+                    smtp_port: smtpPort
+                }) 
+            })
+            .then(r=>r.json()).then(data => {
+                showLoading(false);
+                const sent = data.counts ? data.counts.sent : 0; const failed = data.counts ? data.counts.failed : 0;
+                document.getElementById('sentCount').textContent = sent; document.getElementById('failedCount').textContent = failed;
+                const details = document.getElementById('sendDetails');
+                const groupLabel = currentGroupType === 'recruiter' ? 'Recruiter' : 'Manager';
+                const sentList = (data.sent||[]).map(s=>`<li>Sent to <strong>${s.name}</strong> (${s.email}) - ${s.rrs} RRs, ${s.positions} positions</li>`).join('');
+                const failList = (data.failed||[]).map(f=>`<li>Failed for <strong>${f.name||'Unknown'}</strong> (${f.email||'N/A'}): ${f.error||'Unknown error'}</li>`).join('');
+                details.innerHTML = `<h6>Sent</h6><ul>${sentList||'<li>None</li>'}</ul><h6 class='mt-3'>Failed</h6><ul>${failList||'<li>None</li>'}</ul>`;
+                const modal = new bootstrap.Modal(document.getElementById('sendResultModal')); modal.show();
+            }).catch(err => { showLoading(false); showError('Send failed: ' + err.message); });
+        }
+
+        function openOutlookDrafts(autoSend = false) {
+            if (!currentFileId || !sheetSelect.value) { showError('No file or sheet selected'); return; }
+            const selectedGroups = [];
+            document.querySelectorAll('.group-checkbox:checked').forEach(checkbox => {
+                selectedGroups.push(checkbox.value);
+            });
+            if (selectedGroups.length === 0) { showError('Please select at least one group to open drafts'); return; }
+            showLoading(true); hideError();
+            fetch('/open_outlook_emails', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    file_id: currentFileId,
+                    sheet_name: sheetSelect.value,
+                    group_type: currentGroupType,
+                    selected_groups: selectedGroups,
+                    auto_send: autoSend
+                })
+            })
+            .then(r => r.json())
+            .then(data => {
+                showLoading(false);
+                const opened = data.counts ? data.counts.opened : 0; const failed = data.counts ? data.counts.failed : 0;
+                if (opened > 0) { 
+                    console.log(`${opened} Outlook draft(s) opened.`);
+                    showError(`✅ ${opened} email(s) ${autoSend ? 'sent' : 'opened'} successfully!`);
+                }
+                if (failed > 0) { 
+                    const failedDetails = data.failed ? data.failed.map(f => `${f.name}: ${f.error}`).join('; ') : 'Unknown error';
+                    showError(`❌ Failed to ${autoSend ? 'send' : 'open'} ${failed} email(s). Details: ${failedDetails}`);
+                }
+            })
+            .catch(err => { showLoading(false); showError('Open in Outlook failed: ' + err.message); });
+        }
+
+        function displayStats(data, groupType) { 
+            if (groupType === 'recruiter') {
+                document.getElementById('totalRecruiters').textContent = data.total_recruiters || 0; 
+                document.getElementById('totalManagers').textContent = '0';
+            } else {
+                document.getElementById('totalRecruiters').textContent = '0'; 
+                document.getElementById('totalManagers').textContent = data.total_managers || 0;
+            }
+            document.getElementById('totalRRs').textContent = data.total_rrs || 0; 
+            document.getElementById('totalPositions').textContent = data.total_positions || 0; 
+        }
+
+        function displayGroupedData(data, groupType) {
+            currentGroupedData = data;
+            dataTableBody.innerHTML = '';
+            
+            // Update table title and headers
+            const tableTitle = document.getElementById('tableTitle');
+            const groupNameHeader = document.getElementById('groupNameHeader');
+            const groupEmailHeader = document.getElementById('groupEmailHeader');
+            
+            if (groupType === 'recruiter') {
+                tableTitle.textContent = 'RR Summary - Grouped by Recruiter';
+                groupNameHeader.textContent = 'Recruiter Name';
+                groupEmailHeader.textContent = 'Recruiter Email';
+            } else {
+                tableTitle.textContent = 'RR Summary - Grouped by Hiring Manager';
+                groupNameHeader.textContent = 'Hiring Manager Name';
+                groupEmailHeader.textContent = 'Hiring Manager Email';
+            }
+            
+            data.data.forEach((group, groupIndex) => {
+                const headerRow = document.createElement('tr');
+                const groupIcon = groupType === 'recruiter' ? 'fas fa-users' : 'fas fa-user-tie';
+                const groupLabel = groupType === 'recruiter' ? 'Recruiter' : 'Manager';
+                const groupName = groupType === 'recruiter' ? group.recruiter_name : group.manager_name;
+                const groupEmail = groupType === 'recruiter' ? group.recruiter_email : group.manager_email;
+                
+                headerRow.innerHTML = `<td colspan="8" class="recruiter-header"><strong><i class="${groupIcon} me-2"></i>${groupLabel}: ${groupName} <span class="position-badge ms-2">${group.total_rrs} RRs</span> <span class="group-badge ms-2">${group.total_positions} Positions</span></strong></td>`;
+                dataTableBody.appendChild(headerRow);
+                
+                let siNo = 1;
+                group.items.forEach(item => {
+                    const row = document.createElement('tr');
+                    const itemGroupName = groupType === 'recruiter' ? item.recruiter_name : item.manager_name;
+                    const itemGroupEmail = groupType === 'recruiter' ? item.recruiter_email : item.manager_email;
+                    const groupBadge = groupType === 'recruiter' ? 'Recruiter Group' : 'Manager Group';
+                    const groupBadgeIcon = groupType === 'recruiter' ? 'fas fa-users' : 'fas fa-user-tie';
+                    
+                    row.innerHTML = `<td><strong>${siNo++}</strong></td><td><code>${item.rr_no}</code></td><td><strong>${item.rr_title}</strong></td><td><span class="position-badge">${item.positions}</span></td><td><span class="aging-badge">${item.aging} days</span></td><td><strong class="text-primary">${itemGroupName}</strong></td><td><a href="mailto:${itemGroupEmail}" class="text-decoration-none text-success">${itemGroupEmail}</a></td><td><span class="group-badge"><i class="${groupBadgeIcon} me-1"></i>${groupBadge}</span></td>`;
+                    dataTableBody.appendChild(row);
+                });
+                
+                if (groupIndex < data.data.length - 1) { 
+                    const separatorRow = document.createElement('tr'); 
+                    separatorRow.innerHTML = `<td colspan="8" class="table-secondary text-center py-2"><strong>--- Next ${groupLabel} Group ---</strong></td>`; 
+                    dataTableBody.appendChild(separatorRow); 
+                }
+            });
+            
+            // Show email content section and group selection
+            displayEmailContent(groupType);
+            displayGroupSelection(data, groupType);
+        }
+
+        function displayEmailContent(groupType) {
+            const emailContentTitle = document.getElementById('emailContentTitle');
+            emailContentTitle.textContent = `Email Content Template - ${groupType === 'recruiter' ? 'Recruiter' : 'Manager'}`;
+            
+            // Load current email content
+            fetch(`/get_email_content/${groupType}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        document.getElementById('emailSubjectDisplay').textContent = data.subject;
+                        document.getElementById('emailBodyDisplay').innerHTML = data.body.replace(/\n/g, '<br>');
+                        emailContentSection.style.display = 'block';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading email content:', error);
+                });
+        }
+
+        function displayGroupSelection(data, groupType) {
+            const groupCheckboxes = document.getElementById('groupCheckboxes');
+            groupCheckboxes.innerHTML = '';
+            
+            data.data.forEach((group, index) => {
+                const groupName = groupType === 'recruiter' ? group.recruiter_name : group.manager_name;
+                const groupEmail = groupType === 'recruiter' ? group.recruiter_email : group.manager_email;
+                const groupKey = `${groupName}_${groupEmail}`;
+                
+                const col = document.createElement('div');
+                col.className = 'col-md-6 col-lg-4';
+                col.innerHTML = `
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <div class="form-check">
+                                <input class="form-check-input group-checkbox" type="checkbox" value="${groupKey}" id="group_${index}" checked>
+                                <label class="form-check-label" for="group_${index}">
+                                    <strong>${groupName}</strong><br>
+                                    <small class="text-muted">${groupEmail}</small><br>
+                                    <span class="badge bg-primary">${group.total_rrs} RRs</span>
+                                    <span class="badge bg-success">${group.total_positions} Positions</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                groupCheckboxes.appendChild(col);
+            });
+            
+            groupSelectionSection.style.display = 'block';
+        }
+
+        function selectAllGroups() {
+            document.querySelectorAll('.group-checkbox').forEach(checkbox => {
+                checkbox.checked = true;
+            });
+        }
+
+        function deselectAllGroups() {
+            document.querySelectorAll('.group-checkbox').forEach(checkbox => {
+                checkbox.checked = false;
+            });
+        }
+
+        function toggleEmailContent() {
+            const emailContentDisplaySection = document.getElementById('emailContentDisplaySection');
+            const toggleBtn = document.getElementById('emailContentToggleBtn');
+            
+            if (emailContentDisplaySection.style.display === 'none') {
+                // Show email content section
+                emailContentDisplaySection.style.display = 'block';
+                toggleBtn.innerHTML = '<i class="fas fa-eye-slash me-2"></i>Hide Email Content Templates';
+                toggleBtn.classList.remove('btn-primary');
+                toggleBtn.classList.add('btn-secondary');
+                
+                // Load email content when showing
+                loadEmailContent('recruiter');
+                loadEmailContent('manager');
+            } else {
+                // Hide email content section
+                emailContentDisplaySection.style.display = 'none';
+                toggleBtn.innerHTML = '<i class="fas fa-envelope me-2"></i>Show Email Content Templates';
+                toggleBtn.classList.remove('btn-secondary');
+                toggleBtn.classList.add('btn-primary');
+            }
+        }
+
+        function loadEmailContent(groupType) {
+            fetch(`/get_email_content/${groupType}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        if (groupType === 'recruiter') {
+                            document.getElementById('recruiterSubjectDisplay').textContent = data.subject;
+                            document.getElementById('recruiterBodyDisplay').innerHTML = data.body.replace(/\n/g, '<br>');
+                        } else {
+                            document.getElementById('managerSubjectDisplay').textContent = data.subject;
+                            document.getElementById('managerBodyDisplay').innerHTML = data.body.replace(/\n/g, '<br>');
+                        }
+                    }
+                })
+                .catch(error => {
+                    console.error(`Error loading ${groupType} email content:`, error);
+                });
+        }
+
+        function editEmailContent(groupType) {
+            // Store the current group type being edited
+            window.currentEditingGroupType = groupType;
+            
+            // Load English template by default
+            loadLanguageExample('english');
+            
+            // Show the modal
+            const modal = new bootstrap.Modal(document.getElementById('emailContentModal'));
+            modal.show();
+        }
+
+        function saveEmailContent() {
+            const groupType = window.currentEditingGroupType;
+            const subject = document.getElementById('emailSubjectEdit').value;
+            const body = document.getElementById('emailBodyEdit').value;
+            
+            if (!subject || !body) {
+                showError('Subject and body are required');
+                return;
+            }
+            
+            fetch(`/update_email_content/${groupType}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    subject: subject,
+                    body: body
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Update display based on group type
+                    if (groupType === 'recruiter') {
+                        document.getElementById('recruiterSubjectDisplay').textContent = subject;
+                        document.getElementById('recruiterBodyDisplay').innerHTML = body.replace(/\n/g, '<br>');
+                    } else {
+                        document.getElementById('managerSubjectDisplay').textContent = subject;
+                        document.getElementById('managerBodyDisplay').innerHTML = body.replace(/\n/g, '<br>');
+                    }
+                    
+                    // Close modal
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('emailContentModal'));
+                    modal.hide();
+                    
+                    // Show success message
+                    alert('Email content updated successfully!');
+                } else {
+                    showError(data.error || 'Failed to update email content');
+                }
+            })
+            .catch(error => {
+                console.error('Error updating email content:', error);
+                showError('Error updating email content');
+            });
+        }
+
+        function restoreDefaultFormat() {
+            const groupType = window.currentEditingGroupType;
+            
+            if (groupType === 'recruiter') {
+                // Restore default compact recruiter format
+                document.getElementById('emailSubjectEdit').value = 'RR Summary | {group_name} | {total_rrs} RRs, {total_positions} positions';
+                document.getElementById('emailBodyEdit').value = `<html>
+<body style="font-family: Arial, sans-serif; font-size: 10px; line-height: 1.1;">
+    <h2 style="margin: 0; padding: 0;">RR Summary for {group_name}</h2>
+    <p style="margin: 0; padding: 0;"><strong>Email:</strong> {group_email}</p>
+    <p style="margin: 0; padding: 0;"><strong>Total RRs:</strong> {total_rrs} | <strong>Total Positions:</strong> {total_positions}</p>
+    <p style="margin: 0; padding: 0;"><strong>We are eager to explore ways to collaborate more effectively and become a valuable partner in your success. Understanding Nokia and BG's specific priorities is crucial for us, and we are actively seeking mechanisms to strengthen our connection and focus on these priorities. We have developed an automation tool to provide updates on current priorities and position summaries</strong></p><ol style="margin: 0; padding-left: 20px;">
+      <li style="margin: 0; padding: 0;"><strong>Diversity Focus:</strong> We are committed to partnering with you to achieve Nokia and BG's diversity hiring goals. Your close support is essential to our success in this shared endeavour.</li><li style="margin: 0; padding: 0;"><strong>Recruitment Reviews:</strong> Regular reviews are essential to track progress, share best practices, and discuss market trends. We recommend including technical team members in these reviews at least quarterly. Your TA Partner can help facilitate these meetings.</li><li style="margin: 0; padding: 0;"><strong>Diversity Interview Panels:</strong> We encourage the formation of diverse interview panels, including female team members, to promote inclusive hiring practices.</li><li style="margin: 0; padding: 0;"><strong>Job Postings:</strong> Professionally designed job postings are crucial for attracting top talent. We request your support in collaborating with your TA Partner to ensure effective job postings.</li><li style="margin: 0; padding: 0;"><strong>Application Review:</strong> We encourage you to collaborate closely with your TA Partner to for the application screening process. Your TA Partner can assist in identifying and shortlisting qualified candidates.</li><li style="margin: 0; padding: 0;"><strong>Employee Referrals:</strong> Employee referrals are a valuable source of top talent. We request your support in encouraging employees to refer candidates through NokiaMe, following Nokia's employee referral guidelines. Your TA Partner can provide further details on the policy and guidance.</li><li style="margin: 0; padding: 0;"><strong>RR Summary:</strong> Please review the below mentioned summary of open positions, paying close attention to the age of the Requisition Requests (RRs). RRs are valid for 180 days from approval. Your TA Partner is available to assist with any support needed.</li>
+    </ol>
+    {table_html}
+    <p style="margin: 0; padding: 0;">Please let me know if you have any questions or need further clarification on any the above priorities. I am committed to working collaboratively to achieve our shared goals.</p>
+    <p style="margin: 0; padding: 0;"><strong>Regards,</strong></p>
+    <p style="margin: 0; padding: 0;">{sender_name} (Nokia)</p>
+</body>
+</html>`;
+            } else {
+                // Restore default compact manager format
+                document.getElementById('emailSubjectEdit').value = 'RR Summary | {group_name} | {total_rrs} RRs, {total_positions} positions';
+                document.getElementById('emailBodyEdit').value = `<html>
+<body style="margin: 0; padding: 0;"><strong>Dear {group_name}, Seasonal Greetings!</strong></p>
+    <p style="margin: 0; padding: 0;">Below are the list of RR your are a TAP partner to support the hiring manager.</p>
+    {table_html}
+    <p style="margin: 0; padding: 0;">We understand you are actively working with the hiring manager. We suggest having a close watch on the RR aging and plan the activities accordingly partnering with the TAP. The RR is valid for 180 days. If the RR is aged 180 days, we need to cancel the RR. In case you want to fill the position, please create another RR, after aligning with BG specific guidance.</p>
+    <p style="margin: 0; padding: 0;"><strong>Regards,</strong></p>
+    <p style="margin: 0; padding: 0;">{sender_name} (Nokia)</p>
+</body>
+</html>`;
+            }
+            
+            alert('Default compact format restored!');
+        }
+
+        function loadLanguageExample(language) {
+            const groupType = window.currentEditingGroupType;
+            
+            if (language === 'english') {
+                if (groupType === 'recruiter') {
+                    document.getElementById('emailSubjectEdit').value = 'RR Summary | {group_name} | {total_rrs} RRs, {total_positions} positions';
+                    document.getElementById('emailBodyEdit').value = `Dear {group_name},
+
+We are eager to explore ways to collaborate more effectively and become a valuable partner in your success. Understanding Nokia and BG's specific priorities is crucial for us, and we are actively seeking mechanisms to strengthen our connection and focus on these priorities.
+
+Key Priorities:
+1. Diversity Focus: We are committed to partnering with you to achieve Nokia and BG's diversity hiring goals.
+2. Recruitment Reviews: Regular reviews are essential to track progress and share best practices.
+3. RR Summary: Please review the below mentioned summary of open positions.
+
+{table_html}
+
+Please let me know if you have any questions.
+
+Regards,
+{sender_name} (Nokia)`;
+                } else {
+                    document.getElementById('emailSubjectEdit').value = 'RR Summary | {group_name} | {total_rrs} RRs, {total_positions} positions';
+                    document.getElementById('emailBodyEdit').value = `Dear {group_name}, Seasonal Greetings!
+
+Below are the list of RR your are a TAP partner to support the hiring manager.
+
+{table_html}
+
+We understand you are actively working with the hiring manager. We suggest having a close watch on the RR aging and plan the activities accordingly partnering with the TAP.
+
+Regards,
+{sender_name} (Nokia)`;
+                }
+            } else if (language === 'kannada') {
+                if (groupType === 'recruiter') {
+                    document.getElementById('emailSubjectEdit').value = 'RR ಸಾರಾಂಶ | {group_name} | {total_rrs} RRಗಳು, {total_positions} ಸ್ಥಾನಗಳು';
+                    document.getElementById('emailBodyEdit').value = `ಪ್ರಿಯ {group_name},
+
+ನಾವು ನಿಮ್ಮ ಯಶಸ್ಸಿನಲ್ಲಿ ಹೆಚ್ಚು ಪರಿಣಾಮಕಾರಿಯಾಗಿ ಸಹಯೋಗಿಸುವ ಮಾರ್ಗಗಳನ್ನು ಅನ್ವೇಷಿಸಲು ಆತುರರಾಗಿದ್ದೇವೆ. ನೋಕಿಯಾ ಮತ್ತು ಬಿಜಿ'ಗಳ ನಿರ್ದಿಷ್ಟ ಆದ್ಯತೆಗಳನ್ನು ಅರ್ಥಮಾಡಿಕೊಳ್ಳುವುದು ನಮಗೆ ನಿರ್ಣಾಯಕವಾಗಿದೆ.
+
+ಮುಖ್ಯ ಆದ್ಯತೆಗಳು:
+1. ವೈವಿಧ್ಯತೆ ಗಮನ: ನಾವು ನೋಕಿಯಾ ಮತ್ತು ಬಿಜಿ'ಗಳ ವೈವಿಧ್ಯತೆ ನೇಮಕಾತಿ ಗುರಿಗಳನ್ನು ಸಾಧಿಸಲು ನಿಮ್ಮೊಂದಿಗೆ ಸಹಭಾಗಿಯಾಗಲು ಬದ್ಧರಾಗಿದ್ದೇವೆ.
+2. ನೇಮಕಾತಿ ವಿಮರ್ಶೆಗಳು: ಪ್ರಗತಿಯನ್ನು ಟ್ರ್ಯಾಕ್ ಮಾಡಲು ಮತ್ತು ಉತ್ತಮ ಅಭ್ಯಾಸಗಳನ್ನು ಹಂಚಿಕೊಳ್ಳಲು ನಿಯಮಿತ ವಿಮರ್ಶೆಗಳು ಅಗತ್ಯವಿದೆ.
+3. RR ಸಾರಾಂಶ: ದೃಷ್ಟಿಗೆ ಬರುವ ತೆರೆದ ಸ್ಥಾನಗಳ ಸಾರಾಂಶವನ್ನು ವಿಮರ್ಶಿಸಿ.
+
+{table_html}
+
+ನಿಮಗೆ ಯಾವುದೇ ಪ್ರಶ್ನೆಗಳಿದ್ದರೆ ನನಗೆ ತಿಳಿಸಿ.
+
+ಧನ್ಯವಾದಗಳು,
+{sender_name} (ನೋಕಿಯಾ)`;
+                } else {
+                    document.getElementById('emailSubjectEdit').value = 'RR ಸಾರಾಂಶ | {group_name} | {total_rrs} RRಗಳು, {total_positions} ಸ್ಥಾನಗಳು';
+                    document.getElementById('emailBodyEdit').value = `ಪ್ರಿಯ {group_name}, ಋತುಮಾನದ ಶುಭಾಶಯಗಳು!
+
+ನೀವು ಹೈರಿಂಗ್ ಮ್ಯಾನೇಜರ್‌ಗೆ ಬೆಂಬಲವಾಗುವ TAP ಪಾಲುದಾರರಾಗಿರುವ RRಗಳ ಪಟ್ಟಿ ಕೆಳಗೆ ಇದೆ.
+
+{table_html}
+
+ನೀವು ಹೈರಿಂಗ್ ಮ್ಯಾನೇಜರ್‌ನೊಂದಿಗೆ ಸಕ್ರಿಯವಾಗಿ ಕೆಲಸ ಮಾಡುತ್ತಿದ್ದೀರಿ ಎಂದು ನಾವು ಅರ್ಥಮಾಡಿಕೊಳ್ಳುತ್ತೇವೆ.
+
+ಧನ್ಯವಾದಗಳು,
+{sender_name} (ನೋಕಿಯಾ)`;
+                }
+            } else if (language === 'hindi') {
+                if (groupType === 'recruiter') {
+                    document.getElementById('emailSubjectEdit').value = 'RR सारांश | {group_name} | {total_rrs} RR, {total_positions} पद';
+                    document.getElementById('emailBodyEdit').value = `प्रिय {group_name},
+
+हम आपकी सफलता में अधिक प्रभावी ढंग से सहयोग करने के तरीकों की खोज के लिए उत्सुक हैं। नोकिया और बीजी की विशिष्ट प्राथमिकताओं को समझना हमारे लिए महत्वपूर्ण है।
+
+मुख्य प्राथमिकताएं:
+1. विविधता फोकस: हम नोकिया और बीजी की विविधता भर्ती लक्ष्यों को प्राप्त करने के लिए आपके साथ साझेदारी करने के लिए प्रतिबद्ध हैं।
+2. भर्ती समीक्षा: प्रगति को ट्रैक करने और सर्वोत्तम प्रथाओं को साझा करने के लिए नियमित समीक्षा आवश्यक है।
+3. RR सारांश: कृपया नीचे उल्लिखित खुले पदों के सारांश की समीक्षा करें।
+
+{table_html}
+
+कृपया मुझे बताएं यदि आपके कोई प्रश्न हैं।
+
+धन्यवाद,
+{sender_name} (नोकिया)`;
+                } else {
+                    document.getElementById('emailSubjectEdit').value = 'RR सारांश | {group_name} | {total_rrs} RR, {total_positions} पद';
+                    document.getElementById('emailBodyEdit').value = `प्रिय {group_name}, मौसमी शुभकामनाएं!
+
+नीचे आपके द्वारा समर्थित RR की सूची है जो हायरिंग मैनेजर का TAP साझेदार है।
+
+{table_html}
+
+हम समझते हैं कि आप हायरिंग मैनेजर के साथ सक्रिय रूप से काम कर रहे हैं।
+
+धन्यवाद,
+{sender_name} (नोकिया)`;
+                }
+            }
+            
+            alert(`${language.charAt(0).toUpperCase() + language.slice(1)} template loaded!`);
+        }
+
+        function previewEmailContent() {
+            if (!currentGroupedData || !currentGroupedData.data || currentGroupedData.data.length === 0) {
+                showError('No data available for preview');
+                return;
+            }
+            
+            // Use the first group for preview
+            const group = currentGroupedData.data[0];
+            const groupType = currentGroupType;
+            
+            fetch(`/preview_email/${groupType}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    group: group
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('previewSubject').textContent = data.subject;
+                    document.getElementById('previewBody').innerHTML = data.body;
+                    const modal = new bootstrap.Modal(document.getElementById('emailPreviewModal'));
+                    modal.show();
+                } else {
+                    showError(data.error || 'Failed to generate preview');
+                }
+            })
+            .catch(error => {
+                console.error('Error generating preview:', error);
+                showError('Error generating preview');
+            });
+        }
+
+        function showLoading(show) { 
+            if (show) { 
+                loadingSpinner.style.display = 'block'; 
+                dataSection.style.display = 'none'; 
+                emailContentSection.style.display = 'none';
+                groupSelectionSection.style.display = 'none';
+                statsSection.style.display = 'none'; 
+            } else { 
+                loadingSpinner.style.display = 'none'; 
+            } 
+        }
+        function showSheetSelector() { sheetSelector.style.display = 'block'; }
+        function showError(message) { errorMessage.textContent = message; errorAlert.style.display = 'block'; }
+        function hideError() { errorAlert.style.display = 'none'; }
+
+        function testAPI() { fetch('/test').then(r=>r.json()).then(data => { alert('API OK: ' + data.message); }).catch(err => alert('API test failed: ' + err.message)); }
+
+        // Export to Excel functionality
+        function exportToExcel() {
+            const table = document.getElementById('dataTable');
+            const ws = XLSX.utils.table_to_sheet(table);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "RR_Summary");
+            
+            const fileName = `RR_Summary_${new Date().toISOString().split('T')[0]}.xlsx`;
+            XLSX.writeFile(wb, fileName);
+        }
+
+        // Print functionality
+        function printTable() {
+            const printWindow = window.open('', '_blank');
+            const tableContent = document.getElementById('dataSection').innerHTML;
+            
+            printWindow.document.write(`
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>RR Summary Report</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; margin: 20px; }
+                        table {
+    border-collapse: collapse;
+    width: auto; /* Table adjusts to content */
+    table-layout: auto; /* Columns adjust based on content */
+}
+
+th, td {
+    border: 1px solid #ddd;
+    padding: 8px;
+    text-align: left;
+    white-space: normal; /* Allow text to wrap */
+    word-wrap: break-word; /* Break long words if needed */
+}
+
+th {
+    background-color: #f2f2f2;
+}
+
+.recruiter-header {
+    background-color: #e3f2fd;
+    padding: 10px;
+    text-align: center;
+    font-weight: bold;
+}
+                    </style>
+                </head>
+                <body>
+                    <h1>RR Summary Report</h1>
+                    ${tableContent}
+                </body>
+                </html>
+            `);
+            
+            printWindow.document.close();
+            printWindow.print();
+        }
+
+
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() { 
+            setupEventListeners(); 
+            // Load existing files after a short delay to ensure everything is ready
+            setTimeout(() => {
+                loadExistingFiles();
+            }, 100);
+        });
+    </script>
+    
+    <!-- XLSX library for Excel export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+flask
+flask-cors
+pandas
+openpyxl
+xlrd
+pywin32
+pyinstaller
+python-dateutil
+werkzeug
+requests
+msal
+
